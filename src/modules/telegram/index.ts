@@ -8,6 +8,7 @@ import type { Bot } from "grammy";
 import { log } from "@/utils/logger";
 import { COMMANDS, type CommandsDeps, registerCommands } from "./commands";
 import type { BotContext } from "./model";
+import { syncProfile } from "./profile";
 
 export type {
 	BotContext,
@@ -65,6 +66,13 @@ export const telegram = ({
 
 	return new Elysia({ name: "telegram" })
 		.onStart(async () => {
+			try {
+				const changed = await syncProfile(bot.api);
+				log.info({ changed }, "bot profile changed");
+			} catch (error) {
+				log.error({ err: error }, "bot profile sync failed");
+			}
+
 			try {
 				await bot.init();
 				await bot.api.setMyCommands(COMMANDS);
