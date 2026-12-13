@@ -1,0 +1,33 @@
+#define name Cita de Elvis
+#define color purple
+#define glyph scissors
+
+#include 'actions/text'
+#include 'actions/web'
+
+#question code "Pega el código que te dio /siri en Telegram" ""
+
+const server = "__SERVER__"
+// SHORTCUT_VERSION in src/modules/siri/command.ts: raise both when this file changes.
+const version = "1"
+
+@token = text(code)
+@said = ""
+
+repeat turn for 30 {
+    @reply = jsonRequest("{server}/siri/talk", "POST", {"text": "{@said}", "version": "{version}"}, {"Authorization": "Bearer {@token}"})
+    @dict = getDictionary(@reply)
+    @speech = getValue(@dict, "speech")
+    @end = getValue(@dict, "end")
+
+    if @end {
+        speak("{@speech}")
+        @url = getValue(@dict, "url")
+        if @url {
+            openURL("{@url}")
+        }
+        stop()
+    }
+
+    @said = prompt("{@speech}")
+}

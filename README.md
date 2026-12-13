@@ -5,7 +5,7 @@ subscribers as soon as a slot opens, with a button to book it straight away.
 
 ## Requirements
 
-- Bun 1.4 — `mise install` picks it up from `mise.toml`
+- Bun 1.4, cloudflared (for the dev tunnel) and Cherri (for the Siri shortcut) — `mise install` picks them up from `mise.toml`
 - [Varlock](https://varlock.dev) comes with `bun install`; run it as `bunx varlock ...`
 
 ## Getting started
@@ -36,8 +36,8 @@ logs stay apart. The same URL serves the `/book/<date>T<time>` links behind
 each hour in the alerts: the server prepares a Fresha cart on that day, with
 the hour selected when it is still free, and redirects to it.
 
-The default is a [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
-quick tunnel, which needs no account and no domain:
+The default is a [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
+quick tunnel (installed by `mise install`), which needs no account and no domain:
 
 ```bash
 # terminal 1
@@ -85,6 +85,28 @@ and `bun --watch` load and validate the env automatically. Tests use the
 committed `.env.test`. Use `bunx varlock run -- <cmd>` when you also want
 secrets redacted from piped output.
 
+## Siri
+
+iPhone users can talk to the bot through Siri ("Oye Siri, Cita de Elvis"): hear
+the open slots, book one, and create or list reminders. An Apple Shortcut
+(`siri/cita-de-elvis.cherri`) relays what they say to `/siri/talk`, which runs
+the conversation; `/siri` gives each private chat the token the shortcut asks
+for at install time.
+
+To publish it, once the server with `/siri/talk` is deployed:
+
+1. `bun run shortcut https://anti-dino.aek676.duckdns.org` builds and signs
+   `dist/Cita de Elvis.shortcut` (signing uploads it, with the server URL and no
+   token, to RoutineHub's HubSign).
+2. Open it on an iPhone and **leave the code empty**: a shared shortcut hands
+   out whatever is in that field. Share it with *Copiar enlace de iCloud*, then
+   delete it.
+3. Install it yourself from that link, with the code from `/siri`, to check it.
+4. Set the link as `SIRI_SHORTCUT_URL` in `.env.production` and deploy again.
+
+Redo it only when the `.cherri` file changes: the conversation lives on the
+server.
+
 ## Scripts
 
 - `bun run dev` — server with hot reload
@@ -92,6 +114,7 @@ secrets redacted from piped output.
 - `bun run build` — compile to a single binary at `dist/server`
 - `bun run typecheck` — `tsc --noEmit`
 - `bun test`
+- `bun run shortcut <server url>` — build and sign the Siri shortcut into `dist/`
 
 ## Docker
 

@@ -9,6 +9,7 @@ import {
 	createRemindersService,
 	registerReminders,
 } from "@/modules/reminders";
+import { createSiriTokensRepository, registerSiri, siri } from "@/modules/siri";
 import {
 	createSlotsRepository,
 	createSlotsService,
@@ -66,6 +67,8 @@ const remindersService = createRemindersService({
 
 const profileRepository = createBotProfileRepository(db);
 
+const siriTokensRepository = createSiriTokensRepository(db);
+
 const freshaService = createFreshaService(fetch, {
 	stepDelayMs: ENV.FRESHA_STEP_DELAY_MS,
 });
@@ -110,6 +113,14 @@ const app = new Elysia()
 		}),
 	)
 	.use(
+		siri({
+			tokens: siriTokensRepository,
+			listSlots: slotsService.listCurrent,
+			slotUrl: slotsConfig.slotUrl,
+			reminders: remindersService,
+		}),
+	)
+	.use(
 		telegram({
 			bot,
 			conversations: createConversationsRepository(db),
@@ -122,7 +133,14 @@ const app = new Elysia()
 			subscribe: subscribersRepository.subscribe,
 			unsubscribe: subscribersRepository.unsubscribe,
 			sendSlots: slotsService.sendCurrent,
-			handlers: [(bot) => registerReminders(bot, remindersService)],
+			handlers: [
+				(bot) => registerReminders(bot, remindersService),
+				(bot) =>
+					registerSiri(bot, {
+						issue: siriTokensRepository.issue,
+						shortcutUrl: ENV.SIRI_SHORTCUT_URL,
+					}),
+			],
 			profileRepo: profileRepository,
 			transaction: createTransaction(db),
 		}),
