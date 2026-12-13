@@ -27,6 +27,7 @@ describe("migrate", () => {
 			.map((row) => row.name);
 		expect(rows).toEqual([
 			"alerts",
+			"bot_profile",
 			"conversations",
 			"reminders",
 			"slots",

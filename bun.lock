@@ -3,13 +3,14 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "anti-dino",
+      "name": "pesca-elvis",
       "dependencies": {
         "@bogeychan/elysia-logger": "^0.1.10",
         "@elysia/cron": "^1.4.2",
         "@elysiajs/html": "^1.4.2",
         "@grammyjs/conversations": "^2.1.1",
         "@kitajs/html": "^4.2.13",
+        "@sinclair/typebox": "^0.34.52",
         "@varlock/bitwarden-plugin": "^2.0.1",
         "elysia": "^1.4.30",
         "grammy": "^1.46.0",

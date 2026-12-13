@@ -5,9 +5,12 @@ import {
 } from "@grammyjs/conversations";
 import { Elysia, status, t } from "elysia";
 import type { Bot } from "grammy";
+import type { Transaction } from "@/utils/db";
 import { log } from "@/utils/logger";
 import { COMMANDS, type CommandsDeps, registerCommands } from "./commands";
 import type { BotContext } from "./model";
+import { loadAvatar, syncAvatar, syncProfile } from "./profile";
+import type { BotProfileRepository } from "./repository";
 
 export type {
 	BotContext,
@@ -19,6 +22,9 @@ export type {
 } from "./model";
 export { escapeHtml } from "./model";
 export {
+	type BotProfileKey,
+	type BotProfileRepository,
+	createBotProfileRepository,
 	createConversationsRepository,
 	createSubscribersRepository,
 	type SubscribersRepository,
@@ -36,6 +42,8 @@ export type TelegramPluginDeps = {
 	conversations: VersionedStateStorage<string, ConversationData>;
 	config: TelegramConfig;
 	handlers?: ((bot: Bot<BotContext>) => void)[];
+	profileRepo: BotProfileRepository;
+	transaction: Transaction;
 } & CommandsDeps;
 
 const CONVERSATIONS_VERSION = 1;
@@ -45,6 +53,8 @@ export const telegram = ({
 	conversations: storage,
 	config,
 	handlers = [],
+	profileRepo,
+	transaction,
 	...commands
 }: TelegramPluginDeps) => {
 	bot.use(
@@ -65,6 +75,22 @@ export const telegram = ({
 
 	return new Elysia({ name: "telegram" })
 		.onStart(async () => {
+			try {
+				const changed = await syncProfile(bot.api);
+				const photo = await syncAvatar(
+					bot.api,
+					profileRepo,
+					transaction,
+					await loadAvatar(),
+				);
+				log.info(
+					{ changed: photo ? [...changed, "photo"] : changed },
+					"bot profile synced",
+				);
+			} catch (error) {
+				log.error({ err: error }, "bot profile sync failed");
+			}
+
 			try {
 				await bot.init();
 				await bot.api.setMyCommands(COMMANDS);
