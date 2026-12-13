@@ -114,3 +114,32 @@ export const createConversationsRepository = <S = ConversationData>(
 		},
 	};
 };
+
+export type BotProfileKey = "avatar_hash" | "avatar_file_unique_id";
+
+export const createBotProfileRepository = (db: Db) => {
+	const selectValue = db.query<{ value: string }, { key: string }>(
+		`SELECT value FROM bot_profile WHERE key = :key`,
+	);
+	const upsertValue = db.query<
+		void,
+		{ key: string; value: string; now: string }
+	>(
+		`INSERT INTO bot_profile (key, value, updated_at)
+		VALUES (:key, :value, :now)
+		ON CONFLICT (key) DO UPDATE SET value = :value, updated_at = :now`,
+	);
+
+	return {
+		get: (key: BotProfileKey): string | null => {
+			return selectValue.get({ key })?.value ?? null;
+		},
+		set: (key: BotProfileKey, value: string) => {
+			upsertValue.run({ key, value, now: now() });
+		},
+	};
+};
+
+export type BotProfileRepository = ReturnType<
+	typeof createBotProfileRepository
+>;

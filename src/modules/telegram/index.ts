@@ -20,6 +20,9 @@ export type {
 } from "./model";
 export { escapeHtml } from "./model";
 export {
+	type BotProfileKey,
+	type BotProfileRepository,
+	createBotProfileRepository,
 	createConversationsRepository,
 	createSubscribersRepository,
 	type SubscribersRepository,

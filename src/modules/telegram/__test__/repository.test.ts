@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { type Db, openDatabase } from "@/utils/db";
 import {
+	type BotProfileRepository,
+	createBotProfileRepository,
 	createConversationsRepository,
 	createSubscribersRepository,
 	type SubscribersRepository,
@@ -77,5 +79,38 @@ describe("conversations repository", () => {
 
 		await storage.delete("10");
 		expect(await storage.read("10")).toBeUndefined();
+	});
+});
+
+describe("bot profile repository", () => {
+	let db: Db;
+	let repo: BotProfileRepository;
+
+	beforeEach(() => {
+		db = openDatabase(":memory:");
+		repo = createBotProfileRepository(db);
+	});
+	afterEach(() => {
+		db.close();
+	});
+
+	test("returns null for a key that was never set", () => {
+		expect(repo.get("avatar_hash")).toBeNull();
+	});
+
+	test("returns the value that was set", () => {
+		repo.set("avatar_hash", "abc");
+		expect(repo.get("avatar_hash")).toBe("abc");
+	});
+
+	test("overwrites the value of a key that was already set", () => {
+		repo.set("avatar_hash", "abc");
+		repo.set("avatar_hash", "def");
+		expect(repo.get("avatar_hash")).toBe("def");
+	});
+
+	test("keeps each key apart", () => {
+		repo.set("avatar_hash", "abc");
+		expect(repo.get("avatar_file_unique_id")).toBeNull();
 	});
 });

@@ -6,6 +6,7 @@ import { slotHistory } from "@/utils/db/migrations/005-slot-history";
 import { subscriberNotify } from "@/utils/db/migrations/006-subscriber-notify";
 import { reminders } from "@/utils/db/migrations/007-reminders";
 import { conversations } from "@/utils/db/migrations/008-conversations";
+import { botProfile } from "@/utils/db/migrations/009-bot-profile";
 import type { Migration } from "@/utils/db/types";
 
 export const migrations: readonly Migration[] = [
@@ -17,4 +18,5 @@ export const migrations: readonly Migration[] = [
 	subscriberNotify,
 	reminders,
 	conversations,
+	botProfile,
 ];
