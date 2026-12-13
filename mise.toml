@@ -1,2 +1,4 @@
 [tools]
 bun = "1.4.2"
+cloudflared = "2026.12.0"
+"github:electrikmilk/cherri" = "2.4.0"

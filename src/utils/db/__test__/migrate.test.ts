@@ -30,6 +30,7 @@ describe("migrate", () => {
 			"bot_profile",
 			"conversations",
 			"reminders",
+			"siri_tokens",
 			"slots",
 			"subscribers",
 		]);

@@ -13,7 +13,8 @@
     "lint": "biome lint",
     "format": "biome format --write",
     "check": "biome check --write",
-    "test": "bun test"
+    "test": "bun test",
+    "shortcut": "bash scripts/build-siri-shortcut.sh"
   },
   "dependencies": {
     "@bogeychan/elysia-logger": "^0.1.10",

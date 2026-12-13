@@ -15,6 +15,7 @@ export const COMMANDS = [
 	{ command: "unsubscribe", description: "Desactivar las alertas" },
 	{ command: "remind", description: "Avisarme de un día y hora concretos" },
 	{ command: "reminders", description: "Ver y quitar mis avisos" },
+	{ command: "siri", description: "Usar el bot con Siri en el iPhone" },
 ];
 
 const WELCOME = [

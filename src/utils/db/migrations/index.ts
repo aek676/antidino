@@ -7,6 +7,7 @@ import { subscriberNotify } from "@/utils/db/migrations/006-subscriber-notify";
 import { reminders } from "@/utils/db/migrations/007-reminders";
 import { conversations } from "@/utils/db/migrations/008-conversations";
 import { botProfile } from "@/utils/db/migrations/009-bot-profile";
+import { siriTokens } from "@/utils/db/migrations/010-siri-tokens";
 import type { Migration } from "@/utils/db/types";
 
 export const migrations: readonly Migration[] = [
@@ -19,4 +20,5 @@ export const migrations: readonly Migration[] = [
 	reminders,
 	conversations,
 	botProfile,
+	siriTokens,
 ];

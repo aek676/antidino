@@ -69,8 +69,12 @@ export const createRemindersService = (deps: RemindersDeps) => {
 	const onlyReminders = (chatId: ChatId) =>
 		subscribers.getOnlyReminders(chatId) ?? false;
 
+	/** The chat's reminders from today on, in date order. */
+	const listActive = (chatId: ChatId): ReminderModel["reminder"][] =>
+		repo.listByChat(chatId, today());
+
 	const list = (chatId: ChatId): views.View =>
-		views.list(repo.listByChat(chatId, today()), onlyReminders(chatId));
+		views.list(listActive(chatId), onlyReminders(chatId));
 
 	/** Refuses a reminder the chat already has, or one past the limit. */
 	const add = (
@@ -117,6 +121,7 @@ export const createRemindersService = (deps: RemindersDeps) => {
 		today,
 		isBookable,
 		daysAhead: config.daysAhead,
+		listActive,
 		list,
 		save,
 		remove,
