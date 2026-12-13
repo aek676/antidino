@@ -124,5 +124,5 @@ The build cross-compiles for the target architecture, so a multi-arch image
 (x86_64 and ARM64) can be produced from any host without emulation:
 
 ```bash
-docker buildx build --platform linux/amd64,linux/arm64 -t <registry>/anti-dino --push .
+docker buildx build --platform linux/amd64,linux/arm64 -t <registry>/pescaelvis --push .
 ```

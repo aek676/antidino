@@ -1,6 +1,6 @@
 services:
   app:
-    image: ghcr.io/aek676/anti-dino:${IMAGE_TAG:?deploy-on-host.sh sets this}
+    image: ghcr.io/aek676/pescaelvis:${IMAGE_TAG:?deploy-on-host.sh sets this}
     restart: unless-stopped
     expose:
       - 3000

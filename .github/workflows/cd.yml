@@ -48,7 +48,9 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository }}
+          # Fixed, not github.repository, so renaming the repo never moves the image
+          # away from the name deploy/compose.yaml pulls.
+          images: ghcr.io/${{ github.repository_owner }}/pescaelvis
           tags: |
             type=sha,prefix=sha-,format=short
             type=raw,value=latest,enable={{is_default_branch}}
