@@ -26,8 +26,10 @@ type Profile = typeof profileSchema.static;
 
 const PROFILE: Profile = Value.Parse(profileSchema, {
 	name: "PescaElvis",
-	shortDescription: null,
-	description: null,
+	shortDescription:
+		"Te aviso cuando se libera una cita con Elvis para que la reserves al momento.",
+	description:
+		"Vigilo la agenda de Elvis y te aviso en cuanto se libera una cita de Corte de pelo. Desde el aviso puedes reservarla con un toque. Pulsa Iniciar para activar las alertas.",
 });
 
 export const syncProfile = async (api: Api, profile: Profile = PROFILE) => {

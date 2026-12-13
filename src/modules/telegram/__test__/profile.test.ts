@@ -68,12 +68,12 @@ describe("syncProfile", () => {
 		const { api, calls } = fakeApi(CURRENT);
 
 		const changed = await syncProfile(api, {
-			name: "AntiDino",
+			name: "OtroNombre",
 			shortDescription: CURRENT.shortDescription,
 			description: CURRENT.description,
 		});
 
-		expect(calls).toEqual([{ method: "setMyName", value: "AntiDino" }]);
+		expect(calls).toEqual([{ method: "setMyName", value: "OtroNombre" }]);
 		expect(changed).toEqual(["name"]);
 	});
 

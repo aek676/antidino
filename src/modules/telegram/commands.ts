@@ -18,10 +18,7 @@ export const COMMANDS = [
 ];
 
 const WELCOME = [
-	[
-		"<b>👋 ¡Hola! Vigilo la agenda de Elvis y te aviso en cuanto se libera una cita de Corte de pelo.</b>",
-		"Así no te toca Dino y te ahorras el destrozo 🦖",
-	].join("\n"),
+	"<b>👋 ¡Hola! Te aviso en cuanto se libere una cita de Corte de pelo con Elvis, para que puedas reservarla al momento.</b>",
 	COMMANDS.map(
 		({ command, description }) => `/${command} - ${description.toLowerCase()}`,
 	).join("\n"),

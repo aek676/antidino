@@ -1,4 +1,7 @@
-# Anti-Dino
+# PescaElvis
+
+A Telegram bot for booking a haircut with Elvis. It watches his agenda on Fresha and tells
+subscribers as soon as a slot opens, with a button to book it straight away.
 
 ## Requirements
 
