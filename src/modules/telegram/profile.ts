@@ -2,6 +2,7 @@ import { Value } from "@sinclair/typebox/value";
 import { t } from "elysia";
 import { type Api, InputFile } from "grammy";
 import type { Transaction } from "@/utils/db";
+import avatarPath from "./avatar.jpg" with { type: "file" };
 import type { BotProfileRepository } from "./repository";
 
 const profileSchema = t.Object({
@@ -57,6 +58,8 @@ export const syncProfile = async (api: Api, profile: Profile = PROFILE) => {
 	await Promise.all(updates.map(([, p]) => p));
 	return updates.map(([key]) => key);
 };
+
+export const loadAvatar = () => Bun.file(avatarPath).bytes();
 
 export const syncAvatar = async (
 	api: Api,

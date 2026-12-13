@@ -16,6 +16,7 @@ import {
 } from "@/modules/slots";
 import {
 	type BotContext,
+	createBotProfileRepository,
 	createConversationsRepository,
 	createSubscribersRepository,
 	createTelegramService,
@@ -62,6 +63,8 @@ const remindersService = createRemindersService({
 	transaction: createTransaction(db),
 	config: { timeZone: ENV.SALON_TIME_ZONE, daysAhead: ENV.DAYS_AHEAD },
 });
+
+const profileRepository = createBotProfileRepository(db);
 
 const freshaService = createFreshaService(fetch, {
 	stepDelayMs: ENV.FRESHA_STEP_DELAY_MS,
@@ -120,6 +123,8 @@ const app = new Elysia()
 			unsubscribe: subscribersRepository.unsubscribe,
 			sendSlots: slotsService.sendCurrent,
 			handlers: [(bot) => registerReminders(bot, remindersService)],
+			profileRepo: profileRepository,
+			transaction: createTransaction(db),
 		}),
 	)
 	.onStop(({ store }) => {
