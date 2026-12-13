@@ -1,7 +1,7 @@
 services:
   app:
     build: .
-    image: anti-dino:latest
+    image: pescaelvis:latest
     restart: unless-stopped
     environment:
       __VARLOCK_ENV: ${__VARLOCK_ENV:?see the Docker section of the README}
