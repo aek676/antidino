@@ -1,6 +1,8 @@
 import { Value } from "@sinclair/typebox/value";
 import { t } from "elysia";
-import type { Api } from "grammy";
+import { type Api, InputFile } from "grammy";
+import type { Transaction } from "@/utils/db";
+import type { BotProfileRepository } from "./repository";
 
 const profileSchema = t.Object({
 	name: t.String({
@@ -27,17 +29,17 @@ const PROFILE: Profile = Value.Parse(profileSchema, {
 	description: null,
 });
 
-export const syncProfile = async (botApi: Api, profile: Profile = PROFILE) => {
+export const syncProfile = async (api: Api, profile: Profile = PROFILE) => {
 	const [{ name }, { short_description }, { description }] = await Promise.all([
-		botApi.getMyName(),
-		botApi.getMyShortDescription(),
-		botApi.getMyDescription(),
+		api.getMyName(),
+		api.getMyShortDescription(),
+		api.getMyDescription(),
 	]);
 
 	const updates: [string, Promise<true>][] = [];
 
 	if (name !== profile.name) {
-		updates.push(["name", botApi.setMyName(profile.name)]);
+		updates.push(["name", api.setMyName(profile.name)]);
 	}
 	if (
 		profile.shortDescription !== null &&
@@ -45,13 +47,44 @@ export const syncProfile = async (botApi: Api, profile: Profile = PROFILE) => {
 	) {
 		updates.push([
 			"shortDescription",
-			botApi.setMyShortDescription(profile.shortDescription),
+			api.setMyShortDescription(profile.shortDescription),
 		]);
 	}
 	if (profile.description !== null && description !== profile.description) {
-		updates.push(["description", botApi.setMyDescription(profile.description)]);
+		updates.push(["description", api.setMyDescription(profile.description)]);
 	}
 
 	await Promise.all(updates.map(([, p]) => p));
 	return updates.map(([key]) => key);
+};
+
+export const syncAvatar = async (
+	api: Api,
+	repo: BotProfileRepository,
+	transaction: Transaction,
+	avatar: Uint8Array,
+): Promise<boolean> => {
+	const hash = new Bun.CryptoHasher("sha256").update(avatar).digest("hex");
+	const me = await api.getMe();
+	const current = (await api.getChat(me.id)).photo?.big_file_unique_id;
+	if (
+		hash === repo.get("avatar_hash") &&
+		current === repo.get("avatar_file_unique_id")
+	)
+		return false;
+
+	await api.setMyProfilePhoto({
+		type: "static",
+		photo: new InputFile(avatar, "avatar.jpg"),
+	});
+
+	const uploaded = (await api.getChat(me.id)).photo?.big_file_unique_id;
+	if (!uploaded)
+		throw new Error("Telegram did not return the new avatar's file_unique_id");
+	transaction(() => {
+		repo.set("avatar_hash", hash);
+		repo.set("avatar_file_unique_id", uploaded);
+	});
+
+	return true;
 };
